@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Mario - Player vs AI</title>
+    <style>
+        body {
+            background-color: #222;
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .game-container {
+            display: flex;
+            gap: 50px;
+            margin-top: 20px;
+        }
+        .board-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        canvas {
+            background-color: #000;
+            border: 4px solid #888;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Dr. Mario AI Challenge</h1>
+    
+    <div class="game-container">
+        <div class="board-wrapper">
+            <h2>Player 1</h2>
+            <canvas id="playerCanvas" width="240" height="480"></canvas>
+        </div>
+
+        <div class="board-wrapper">
+            <h2>AI Opponent</h2>
+            <canvas id="aiCanvas" width="240" height="480"></canvas>
+        </div>
+    </div>
+
+<script>
+// --- CONSTANTS & SETUP ---
+const COLS = 8;
+const ROWS = 16;
+const BLOCK_SIZE = 30;
+const COLORS = ['red', 'yellow', 'blue'];
+
+// --- GAME LOGIC ---
+class Board {
+    constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        this.currentPill = null;
+        this.generateViruses(10); // Start with 10 random viruses
+    }
+
+    generateViruses(count) {
+        let placed = 0;
+        while (placed < count) {
+            // Viruses typically spawn in the bottom half of the board
+            let r = Math.floor(Math.random() * (ROWS / 2)) + (ROWS / 2);
+            let c = Math.floor(Math.random() * COLS);
+            
+            if (this.grid[r][c] === null) {
+                this.grid[r][c] = {
+                    type: 'virus',
+                    color: COLORS[Math.floor(Math.random() * COLORS.length)]
+                };
+                placed++;
+            }
+        }
+    }
+
+    draw() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        // Draw grid contents
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                let cell = this.grid[r][c];
+                if (cell) {
+                    this.ctx.fillStyle = cell.color;
+                    this.ctx.beginPath();
+                    // Draw a circle for a virus, square for a pill part
+                    if (cell.type === 'virus') {
+                        this.ctx.arc(c * BLOCK_SIZE + BLOCK_SIZE/2, r * BLOCK_SIZE + BLOCK_SIZE/2, BLOCK_SIZE/2 - 2, 0, Math.PI * 2);
+                        this.ctx.fill();
+                        // Add a little X to denote it's a virus
+                        this.ctx.fillStyle = 'black';
+                        this.ctx.fillText('X', c * BLOCK_SIZE + 10, r * BLOCK_SIZE + 20);
+                    } else {
+                        this.ctx.fillRect(c * BLOCK_SIZE, r * BLOCK_SIZE, BLOCK_SIZE, BLOCK_SIZE);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Initialize Boards
+const playerBoard = new Board('playerCanvas');
+const aiBoard = new Board('aiCanvas');
+
+// --- AI LOGIC (SKELETON) ---
+function processAIMove(board) {
+    // A true Dr. Mario AI uses a "Greedy Algorithm" or "Minimax":
+    // 1. Look at the current falling pill's two colors.
+    // 2. Iterate through all 8 columns and 2 rotations.
+    // 3. Simulate dropping the pill in that column.
+    // 4. Score the result:
+    //    + Points for clearing viruses.
+    //    + Points for keeping the board height low.
+    //    - Penalties for blocking other viruses.
+    // 5. Choose the move with the highest score.
+    
+    // Placeholder: The AI is currently "thinking" but doing nothing.
+}
+
+// --- MAIN GAME LOOP ---
+function update() {
+    // Handle player input and pill gravity here
+    
+    // Handle AI decision making here
+    processAIMove(aiBoard);
+
+    // Draw everything
+    playerBoard.draw();
+    aiBoard.draw();
+
+    // Loop at roughly 60fps
+    requestAnimationFrame(update);
+}
+
+// Start the game loop
+update();
+
+</script>
+</body>
+</html>
